@@ -4,10 +4,12 @@
 // init project
 var express = require('express');
 var app = express();
+require('dotenv').config();
 
 // enable CORS (https://en.wikipedia.org/wiki/Cross-origin_resource_sharing)
 // so that your API is remotely testable by FCC 
 var cors = require('cors');
+const { parse } = require('dotenv');
 app.use(cors({optionsSuccessStatus: 200}));  // some legacy browsers choke on 204
 
 // http://expressjs.com/en/starter/static-files.html
@@ -23,6 +25,36 @@ app.get("/", function (req, res) {
 app.get("/api/hello", function (req, res) {
   res.json({greeting: 'hello API'});
 });
+
+//api/date endpoint
+app.get("/api/:date?",(req,res)=>{
+  let dateString = req.params.date;
+  if(dateString){
+    let currentDate;
+    // Check if dateString is only digits (possible Unix timestamp)
+    if (/^\d+$/.test(dateString)) {
+      currentDate = new Date(parseInt(dateString));
+    } else {
+      currentDate = new Date(dateString);
+    }
+    if (currentDate.toString() === "Invalid Date") {
+      return res.json({
+        error: "Invalid Date"
+      });
+    }
+    return res.json({
+      unix: currentDate.getTime(),
+      utc: currentDate.toUTCString()
+    });
+  }
+  else{
+    let currentDate = new Date();
+    return res.json({
+      unix: currentDate.getTime(),
+      utc: currentDate.toUTCString()
+    });
+  }
+})
 
 
 
